@@ -1,13 +1,16 @@
 import os
+from urllib.parse import urlparse
 from flask import Flask, request, jsonify, render_template_string
 from openai import AzureOpenAI
 
 app = Flask(__name__)
 
-RAW_EP = os.getenv("AZURE_PROJECT_ENDPOINT", "").rstrip("/")
-BASE_EP = RAW_EP.split("/api/projects/")[0]
-API_KEY = os.getenv("AZURE_API_KEY", "")
-DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o")
+RAW_EP = os.getenv("AZURE_PROJECT_ENDPOINT", "").strip()
+parsed = urlparse(RAW_EP)
+BASE_EP = f"{parsed.scheme}://{parsed.netloc}/" if parsed.scheme and parsed.netloc else ""
+
+API_KEY = os.getenv("AZURE_API_KEY", "").strip()
+DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o").strip()
 
 SYS_PROMPT = (
     "Eres Asistente Academia Esparta, el orientador virtual oficial para "
@@ -79,7 +82,7 @@ def chat():
         client = AzureOpenAI(
             azure_endpoint=BASE_EP,
             api_key=API_KEY,
-            api_version="2024-12-01-preview",
+            api_version="2024-10-21",
         )
         resp = client.chat.completions.create(
             model=DEPLOYMENT,
@@ -94,3 +97,4 @@ def chat():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+
