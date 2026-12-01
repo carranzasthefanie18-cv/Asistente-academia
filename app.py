@@ -1,13 +1,13 @@
 import os
 from urllib.parse import urlparse
 from flask import Flask, request, jsonify, render_template_string
-from openai import AzureOpenAI
+from openai import OpenAI
 
 app = Flask(__name__)
 
 RAW_EP = os.getenv("AZURE_PROJECT_ENDPOINT", "").strip()
 parsed = urlparse(RAW_EP)
-BASE_EP = f"{parsed.scheme}://{parsed.netloc}/" if parsed.scheme and parsed.netloc else ""
+BASE_URL = f"{parsed.scheme}://{parsed.netloc}/openai/v1/" if parsed.scheme and parsed.netloc else ""
 
 API_KEY = os.getenv("AZURE_API_KEY", "").strip()
 DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o").strip()
@@ -76,13 +76,12 @@ def home():
 @app.route("/api/chat", methods=["POST"])
 def chat():
     msg = (request.json or {}).get("message", "").strip()
-    if not API_KEY or not BASE_EP:
+    if not API_KEY or not BASE_URL:
         return jsonify({"reply": "Falta configurar AZURE_PROJECT_ENDPOINT o AZURE_API_KEY en Render."})
     try:
-        client = AzureOpenAI(
-            azure_endpoint=BASE_EP,
+        client = OpenAI(
+            base_url=BASE_URL,
             api_key=API_KEY,
-            api_version="2024-10-21",
         )
         resp = client.chat.completions.create(
             model=DEPLOYMENT,
@@ -97,4 +96,3 @@ def chat():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
-
