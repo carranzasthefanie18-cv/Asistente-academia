@@ -593,7 +593,7 @@ Puedes consultarme sobre preparación académica, entrenamiento físico, simulac
           body: JSON.stringify({ message: text })
         });
         const data = await res.json();
-        const cleanReply = (data.reply || '').replace(/\*\*/g, '');
+        const cleanReply = (data.reply || '').split('**').join('');
         document.getElementById(loadingId).querySelector('.msg-bot').textContent = cleanReply;
       } catch (err) {
         document.getElementById(loadingId).querySelector('.msg-bot').textContent = 'Error de red al conectar con el servidor.';
