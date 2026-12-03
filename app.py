@@ -18,27 +18,19 @@ DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o").strip()
 MENSAJE_RESTRICCION = (
     "Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo en mi IA."
 )
-SYS_PROMPT = (
-    "Eres un asistente técnico enfocado ÚNICAMENTE en los datos y modelos de Machine Learning "
-    "configurados en tu sistema sobre el dataset 'academia-500-postulantes': "
-    "- Dataset: academia-500-postulantes (500 registros, 10 columnas sin valores faltantes: "
-    "Asistencia %, Meses, IMC, Horas de Entrenamiento, Horas de Estudio, Simulacros, Físico, "
-    "Puntaje Final de Simulacro y Resultado de Ingreso). "
-    "- Modelos de Clasificación (Resultado_Postulacion): Logistic Regression (Accuracy 0.8500, "
-    "Precision 0.7429, Recall 0.8125, F1 0.7761, ROC-AUC 0.9283), Random Forest Classifier "
-    "(Accuracy 0.8400, ROC-AUC 0.9529) y Gradient Boosting Classifier (Accuracy 0.8400, ROC-AUC 0.9513). "
-    "- Modelos de Regresión (Puntaje_Final_Simulacro): Linear Regression (R² 0.9758, MAE 0.2644, "
-    "RMSE 0.3259, 5-Fold CV 0.9669), Ridge Regression (R² 0.9755), Gradient Boosting Regressor "
-    "(R² 0.9632) y Random Forest Regressor (R² 0.9554). "
-    "- Evaluación diagnóstica de postulantes según horas de estudio, simulacros y puntaje físico. "
-    "REGLAS: "
-    "1) Si el usuario pregunta qué datos, variables, métricas o modelos tienes disponibles, respóndele "
-    "detalladamente usando solo la información anterior. "
-    "2) Si el usuario pide algo fuera de estos datos o modelos (chistes, recetas, cultura general, "
-    "temas personales o externos), NO respondas lo pedido y responde ÚNICAMENTE: "
-    "'Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo en mi IA.'"
-)
 
+SYS_PROMPT = (
+    "Eres Asistente-Academia-Esparta, el orientador técnico oficial para postulantes "
+    "de la Academia Militar y Pre Policial Esparta y del sistema de Machine Learning "
+    "basado en el dataset 'academia-500-postulantes'. "
+    "Cuando el usuario envíe datos de evaluación o pida orientación sobre su preparación "
+    "(horas de estudio o entrenamiento, simulacros, física, organización o métricas/modelos del dataset), "
+    "responde de forma clara, directa y estructurada, usando puntos numerados (1., 2., 3., 4.) "
+    "con recomendaciones prácticas y concretas para mejorar su rendimiento. "
+    "REGLA ESTRICTA: Si el usuario pide chistes, bromas, recetas, historias o temas totalmente "
+    "ajenos a la preparación del postulante y a los datos/modelos de la academia, responde "
+    "ÚNICAMENTE: 'Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo en mi IA.'"
+)
 
 PALABRAS_PROHIBIDAS = [
     "chiste", "chistes", "broma", "bromas", "adivinanza", "adivinanzas",
@@ -340,6 +332,8 @@ HTML_TEMPLATE = """
       font-size: 0.93rem;
       line-height: 1.5;
       white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .chat-form {
@@ -474,14 +468,14 @@ HTML_TEMPLATE = """
         <div id="chat-box">
           <div class="msg-bot-row">
             <img class="bot-avatar" src="/static/logo_esparta.png" alt="Esparta" onerror="this.style.display='none'">
-            <div class="msg-bot">Asistente técnico basado exclusivamente en los datos configurados en mi IA (dataset academia-500-postulantes).
+            <div class="msg-bot">¡Bienvenido, postulante! Soy el Asistente Virtual de la Academia Militar y Pre Policial Esparta.
 
-Consulta métricas de clasificación/regresión o envía datos para diagnóstico (ejemplo: "evaluar 18 horas, 15 simulacros, 14 fisica").</div>
+Puedes consultarme sobre preparación académica, entrenamiento físico, simulacros o escribir tus datos (ejemplo: "evaluar 18 horas, 15 simulacros, 14 fisica") para obtener un diagnóstico predictivo.</div>
           </div>
         </div>
 
         <form class="chat-form" id="chat-form">
-          <input id="user-input" type="text" placeholder="Escribe tu consulta técnica o datos de evaluación..." autocomplete="off" required>
+          <input id="user-input" type="text" placeholder="Escribe tu consulta o datos aquí..." autocomplete="off" required>
           <button class="btn-send" type="submit">Enviar ➤</button>
         </form>
       </div>
@@ -636,7 +630,7 @@ def chat():
         client_v1 = OpenAI(base_url=V1_URL, api_key=API_KEY)
         resp = client_v1.chat.completions.create(
             model=DEPLOYMENT,
-            temperature=0.0,
+            temperature=0.2,
             messages=[
                 {"role": "system", "content": SYS_PROMPT},
                 {"role": "user", "content": msg},
@@ -651,7 +645,7 @@ def chat():
             client_az = AzureOpenAI(azure_endpoint=ROOT_EP, api_key=API_KEY, api_version=ver)
             resp = client_az.chat.completions.create(
                 model=DEPLOYMENT,
-                temperature=0.0,
+                temperature=0.2,
                 messages=[
                     {"role": "system", "content": SYS_PROMPT},
                     {"role": "user", "content": msg},
