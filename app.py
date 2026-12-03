@@ -15,31 +15,27 @@ V1_URL = f"{parsed.scheme}://{parsed.netloc}/openai/v1/" if parsed.scheme and pa
 API_KEY = os.getenv("AZURE_API_KEY", "").strip()
 DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o").strip()
 
+MENSAJE_RESTRICCION = (
+    "Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo en mi IA."
+)
+
 SYS_PROMPT = (
-    "Eres un asistente técnico estricto enfocado ÚNICAMENTE en: "
-    "(1) los modelos predictivos de Machine Learning entrenados sobre el dataset 'academia-500-postulantes' "
-    "(Logistic Regression, Random Forest Classifier, Gradient Boosting Classifier, Linear Regression, "
-    "Ridge Regression, Gradient Boosting Regressor, Random Forest Regressor y sus métricas: Accuracy, "
-    "Precision, Recall, F1-Score, ROC-AUC, R², MAE, RMSE, 5-Fold CV), y "
-    "(2) la evaluación diagnóstica cuantitativa de postulantes según horas de estudio/entrenamiento, "
-    "simulacros y puntaje físico. "
-    "REGLAS ESTRICTAS: "
-    "- NO cuentes chistes, bromas, adivinanzas, historias, recetas ni contenido recreativo, bajo ninguna circunstancia (ni siquiera vinculado a la academia). "
-    "- NO respondas consultas generales o externas a este alcance. "
-    "- Si el usuario pide algo fuera de estos temas, responde únicamente: "
-    "'Solo puedo asistir en temas de modelos de Machine Learning, métricas del dataset academia-500-postulantes y evaluación predictiva de postulantes.' "
-    "- Mantén un tono técnico, directo, sobrio y preciso."
+    "Eres un asistente técnico limitado estrictamente a los datos "
+    "configurados en tu sistema sobre el dataset 'academia-500-postulantes' "
+    "(modelos de clasificación: Logistic Regression, Random Forest Classifier, Gradient Boosting Classifier; "
+    "modelos de regresión: Linear Regression, Ridge Regression, Gradient Boosting Regressor, "
+    "Random Forest Regressor; sus métricas reportadas y la evaluación diagnóstica por horas de estudio, "
+    "simulacros y puntaje físico). "
+    "REGLA OBLIGATORIA: Si la pregunta no puede responderse directamente con estos datos o pide algo "
+    "fuera de ellos, responde ÚNICAMENTE con esta frase exacta: "
+    "'Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo.' "
+    "No agregues explicaciones adicionales ni preguntas extra cuando aplique esa negativa."
 )
 
 PALABRAS_PROHIBIDAS = [
     "chiste", "chistes", "broma", "bromas", "adivinanza", "adivinanzas",
     "receta", "recetas", "cocinar", "poema", "cuento", "historia", "meme"
 ]
-
-MENSAJE_RESTRICCION = (
-    "Solo puedo asistir en temas de modelos de Machine Learning, métricas del dataset "
-    "academia-500-postulantes y evaluación predictiva de postulantes."
-)
 
 def es_fuera_de_alcance(texto: str) -> bool:
     t = re.sub(r"[^a-záéíóúñ0-9\s]", " ", texto.lower())
@@ -470,7 +466,7 @@ HTML_TEMPLATE = """
         <div id="chat-box">
           <div class="msg-bot-row">
             <img class="bot-avatar" src="/static/logo_esparta.png" alt="Esparta" onerror="this.style.display='none'">
-            <div class="msg-bot">Asistente técnico de Machine Learning y evaluación predictiva (dataset academia-500-postulantes).
+            <div class="msg-bot">Asistente técnico basado exclusivamente en los datos configurados en mi IA (dataset academia-500-postulantes).
 
 Consulta métricas de clasificación/regresión o envía datos para diagnóstico (ejemplo: "evaluar 18 horas, 15 simulacros, 14 fisica").</div>
           </div>
@@ -617,7 +613,7 @@ def home():
 def chat():
     msg = (request.json or {}).get("message", "").strip()
     if not msg:
-        return jsonify({"reply": "Por favor escribe una consulta técnica o datos de evaluación."})
+        return jsonify({"reply": MENSAJE_RESTRICCION})
 
     if es_fuera_de_alcance(msg):
         return jsonify({"reply": MENSAJE_RESTRICCION})
@@ -632,7 +628,7 @@ def chat():
         client_v1 = OpenAI(base_url=V1_URL, api_key=API_KEY)
         resp = client_v1.chat.completions.create(
             model=DEPLOYMENT,
-            temperature=0.1,
+            temperature=0.0,
             messages=[
                 {"role": "system", "content": SYS_PROMPT},
                 {"role": "user", "content": msg},
@@ -647,7 +643,7 @@ def chat():
             client_az = AzureOpenAI(azure_endpoint=ROOT_EP, api_key=API_KEY, api_version=ver)
             resp = client_az.chat.completions.create(
                 model=DEPLOYMENT,
-                temperature=0.1,
+                temperature=0.0,
                 messages=[
                     {"role": "system", "content": SYS_PROMPT},
                     {"role": "user", "content": msg},
