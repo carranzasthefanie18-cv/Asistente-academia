@@ -16,11 +16,35 @@ API_KEY = os.getenv("AZURE_API_KEY", "").strip()
 DEPLOYMENT = os.getenv("AZURE_MODEL_DEPLOYMENT", "gpt-4o").strip()
 
 SYS_PROMPT = (
-    "Eres Asistente-Academia-Esparta, el orientador virtual oficial para postulantes "
-    "de la Academia Militar y Pre Policial Esparta. Responde únicamente a consultas "
-    "relacionadas con la preparación académica, física, simulacros y el proceso de postulación. "
-    "Sé claro, motivador, disciplinado y estructurado."
+    "Eres un asistente técnico estricto enfocado ÚNICAMENTE en: "
+    "(1) los modelos predictivos de Machine Learning entrenados sobre el dataset 'academia-500-postulantes' "
+    "(Logistic Regression, Random Forest Classifier, Gradient Boosting Classifier, Linear Regression, "
+    "Ridge Regression, Gradient Boosting Regressor, Random Forest Regressor y sus métricas: Accuracy, "
+    "Precision, Recall, F1-Score, ROC-AUC, R², MAE, RMSE, 5-Fold CV), y "
+    "(2) la evaluación diagnóstica cuantitativa de postulantes según horas de estudio/entrenamiento, "
+    "simulacros y puntaje físico. "
+    "REGLAS ESTRICTAS: "
+    "- NO cuentes chistes, bromas, adivinanzas, historias, recetas ni contenido recreativo, bajo ninguna circunstancia (ni siquiera vinculado a la academia). "
+    "- NO respondas consultas generales o externas a este alcance. "
+    "- Si el usuario pide algo fuera de estos temas, responde únicamente: "
+    "'Solo puedo asistir en temas de modelos de Machine Learning, métricas del dataset academia-500-postulantes y evaluación predictiva de postulantes.' "
+    "- Mantén un tono técnico, directo, sobrio y preciso."
 )
+
+PALABRAS_PROHIBIDAS = [
+    "chiste", "chistes", "broma", "bromas", "adivinanza", "adivinanzas",
+    "receta", "recetas", "cocinar", "poema", "cuento", "historia", "meme"
+]
+
+MENSAJE_RESTRICCION = (
+    "Solo puedo asistir en temas de modelos de Machine Learning, métricas del dataset "
+    "academia-500-postulantes y evaluación predictiva de postulantes."
+)
+
+def es_fuera_de_alcance(texto: str) -> bool:
+    t = re.sub(r"[^a-záéíóúñ0-9\s]", " ", texto.lower())
+    palabras = set(t.split())
+    return any(p in palabras for p in PALABRAS_PROHIBIDAS)
 
 # --- LÓGICA PREDICTIVA ML (BASADA EN EL DATASET DE 500 POSTULANTES) ---
 def evaluar_postulante_ml(texto: str) -> str:
@@ -227,7 +251,7 @@ HTML_TEMPLATE = """
       text-transform: uppercase;
     }
 
-    /* COLUMNA CENTRAL (CHAT & VISTAS) */
+    /* COLUMNA DERECHA (CHAT & VISTAS) */
     .center-panel {
       display: flex;
       flex-direction: column;
@@ -446,14 +470,14 @@ HTML_TEMPLATE = """
         <div id="chat-box">
           <div class="msg-bot-row">
             <img class="bot-avatar" src="/static/logo_esparta.png" alt="Esparta" onerror="this.style.display='none'">
-            <div class="msg-bot">¡Bienvenido, postulante! Soy el Asistente Virtual de la Academia Militar y Pre Policial Esparta.
+            <div class="msg-bot">Asistente técnico de Machine Learning y evaluación predictiva (dataset academia-500-postulantes).
 
-Puedes consultarme sobre preparación académica, entrenamiento físico, simulacros o escribir tus datos (ejemplo: "evaluar 18 horas, 15 simulacros, 14 fisica") para obtener un diagnóstico predictivo.</div>
+Consulta métricas de clasificación/regresión o envía datos para diagnóstico (ejemplo: "evaluar 18 horas, 15 simulacros, 14 fisica").</div>
           </div>
         </div>
 
         <form class="chat-form" id="chat-form">
-          <input id="user-input" type="text" placeholder="Escribe tu consulta o datos aquí..." autocomplete="off" required>
+          <input id="user-input" type="text" placeholder="Escribe tu consulta técnica o datos de evaluación..." autocomplete="off" required>
           <button class="btn-send" type="submit">Enviar ➤</button>
         </form>
       </div>
@@ -593,7 +617,10 @@ def home():
 def chat():
     msg = (request.json or {}).get("message", "").strip()
     if not msg:
-        return jsonify({"reply": "Por favor escribe una consulta."})
+        return jsonify({"reply": "Por favor escribe una consulta técnica o datos de evaluación."})
+
+    if es_fuera_de_alcance(msg):
+        return jsonify({"reply": MENSAJE_RESTRICCION})
 
     prefijo_ml = evaluar_postulante_ml(msg)
 
@@ -605,6 +632,7 @@ def chat():
         client_v1 = OpenAI(base_url=V1_URL, api_key=API_KEY)
         resp = client_v1.chat.completions.create(
             model=DEPLOYMENT,
+            temperature=0.1,
             messages=[
                 {"role": "system", "content": SYS_PROMPT},
                 {"role": "user", "content": msg},
@@ -619,6 +647,7 @@ def chat():
             client_az = AzureOpenAI(azure_endpoint=ROOT_EP, api_key=API_KEY, api_version=ver)
             resp = client_az.chat.completions.create(
                 model=DEPLOYMENT,
+                temperature=0.1,
                 messages=[
                     {"role": "system", "content": SYS_PROMPT},
                     {"role": "user", "content": msg},
