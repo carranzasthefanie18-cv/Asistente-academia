@@ -31,12 +31,10 @@ def evaluar_postulante_ml(texto: str) -> str:
     if len(nums) < 2:
         return ""
 
-    # Extrae horas, simulacro y física si están presentes
     horas = nums[0] if len(nums) >= 1 else 15.0
     sim = nums[1] if len(nums) >= 2 else 12.0
     fis = nums[2] if len(nums) >= 3 else 12.0
 
-    # Estimación calibrada con los pesos del modelo de Regresión Lineal y Regresión Logística
     puntaje_est = min(20.0, max(0.0, round(0.18 * horas + 0.45 * sim + 0.32 * fis, 2)))
     prob_ingreso = min(99, max(0, int(round((puntaje_est - 11.5) * 14))))
     estado = "APTO / ALTA PROBABILIDAD" if prob_ingreso >= 65 else ("EN PROCESO" if prob_ingreso >= 40 else "REFORZAR")
@@ -46,7 +44,7 @@ def evaluar_postulante_ml(texto: str) -> str:
         f"Regresión: puntaje final estimado {puntaje_est}.\n\n"
     )
 
-# --- INTERFAZ WEB COMPLETA ---
+# --- INTERFAZ WEB ---
 HTML_TEMPLATE = """
 <!doctype html>
 <html lang="es">
@@ -84,7 +82,7 @@ HTML_TEMPLATE = """
     /* HEADER SUPERIOR */
     header {
       display: grid;
-      grid-template-columns: 290px 1fr 290px;
+      grid-template-columns: 290px 1fr 240px;
       align-items: center;
       background: linear-gradient(180deg, #11160c 0%, #080a06 100%);
       border: 1px solid var(--border-gold);
@@ -99,7 +97,7 @@ HTML_TEMPLATE = """
       gap: 12px;
     }
 
-    .brand img, .brand .logo-fallback {
+    .brand img {
       width: 58px;
       height: 58px;
       object-fit: contain;
@@ -129,7 +127,7 @@ HTML_TEMPLATE = """
 
     .header-right {
       text-align: right;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       line-height: 1.35;
     }
 
@@ -138,15 +136,10 @@ HTML_TEMPLATE = """
       font-weight: 700;
     }
 
-    .header-right .authors {
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* CONTENEDOR PRINCIPAL 3 COLUMNAS */
+    /* CONTENEDOR PRINCIPAL DE 2 COLUMNAS */
     .main-grid {
       display: grid;
-      grid-template-columns: 270px 1fr 270px;
+      grid-template-columns: 270px 1fr;
       gap: 14px;
       flex: 1;
       min-height: 0;
@@ -231,14 +224,7 @@ HTML_TEMPLATE = """
       font-size: 0.85rem;
       color: var(--text-white);
       line-height: 1.35;
-      margin-bottom: 8px;
       text-transform: uppercase;
-    }
-
-    .footer-card p {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      line-height: 1.35;
     }
 
     /* COLUMNA CENTRAL (CHAT & VISTAS) */
@@ -404,81 +390,6 @@ HTML_TEMPLATE = """
       background: rgba(136, 153, 63, 0.15);
     }
 
-    /* COLUMNA DERECHA: MODELOS PREDICTIVOS */
-    .right-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--text-white);
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-
-    .metric-card {
-      background: var(--panel-card);
-      border: 1px solid var(--border-gold);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .metric-card h4 {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-white);
-      margin-bottom: 10px;
-    }
-
-    .donut {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      position: relative;
-    }
-
-    .donut::after {
-      content: "";
-      width: 58px;
-      height: 58px;
-      background: var(--panel-card);
-      border-radius: 50%;
-    }
-
-    .donut-log {
-      background: conic-gradient(var(--metallic-yellow) 0% 85%, var(--palm-leaf) 85% 100%);
-    }
-
-    .donut-lin {
-      background: conic-gradient(var(--metallic-yellow) 0% 97.5%, var(--palm-leaf) 97.5% 100%);
-    }
-
-    .metric-value {
-      font-size: 0.88rem;
-      color: var(--text-white);
-      font-weight: 600;
-    }
-
-    .rf-box {
-      width: 100%;
-      text-align: left;
-      font-size: 0.83rem;
-      line-height: 1.5;
-      color: var(--text-muted);
-      padding-top: 4px;
-    }
-
-    .rf-box strong {
-      color: var(--metallic-yellow);
-    }
-
     @media (max-width: 1024px) {
       header, .main-grid { grid-template-columns: 1fr; }
       .header-right { text-align: left; }
@@ -498,11 +409,10 @@ HTML_TEMPLATE = """
     </div>
     <div class="header-right">
       <div class="course">Conceptos básicos de IA en<br>Microsoft Azure</div>
-      <div class="authors">Carranza Vargas Sthefanie Arelis<br>&amp; Huapaya Huapaya Arturo Florencio</div>
     </div>
   </header>
 
-  <!-- CUERPO PRINCIPAL DE 3 COLUMNAS -->
+  <!-- CUERPO PRINCIPAL DE 2 COLUMNAS -->
   <div class="main-grid">
 
     <!-- COLUMNA IZQUIERDA -->
@@ -521,11 +431,10 @@ HTML_TEMPLATE = """
 
       <div class="footer-card">
         <h4>MODELOS PREDICTIVOS, AGENTE GENERATIVO Y APLICACIÓN WEB PARA POSTULANTES</h4>
-        <p>Carranza Vargas Sthefanie Arelis &amp;<br>Huapaya Huapaya Arturo Florencio</p>
       </div>
     </aside>
 
-    <!-- COLUMNA CENTRAL -->
+    <!-- COLUMNA DERECHA (CHAT & VISTAS) -->
     <main class="panel center-panel">
       <div class="center-header">
         <h2 id="view-title">Asistente-Academia-Esparta</h2>
@@ -615,33 +524,6 @@ Puedes consultarme sobre preparación académica, entrenamiento físico, simulac
       </div>
     </main>
 
-    <!-- COLUMNA DERECHA: MODELOS PREDICTIVOS -->
-    <aside class="panel">
-      <div class="right-title">MODELOS PREDICTIVOS</div>
-
-      <div class="metric-card">
-        <h4>Logistic Regression</h4>
-        <div class="donut donut-log"></div>
-        <div class="metric-value">Accuracy: 0.8500</div>
-      </div>
-
-      <div class="metric-card">
-        <h4>Linear Regression</h4>
-        <div class="donut donut-lin"></div>
-        <div class="metric-value">R²: 0.9758</div>
-      </div>
-
-      <div class="metric-card" style="margin-bottom:0;">
-        <h4>Random Forest</h4>
-        <div class="rf-box">
-          <div>• Accuracy: <strong>0.8400</strong></div>
-          <div>• ROC-AUC (Test): <strong>0.9529</strong></div>
-          <div>• R² Regresión: <strong>0.9554</strong></div>
-          <div>• Recall: <strong>0.8438</strong></div>
-        </div>
-      </div>
-    </aside>
-
   </div>
 
   <script>
@@ -718,7 +600,6 @@ def chat():
     if not API_KEY:
         return jsonify({"reply": prefijo_ml + "Falta configurar AZURE_API_KEY en las variables de entorno."})
 
-    # Intenta primero el endpoint OpenAI v1 de AI Foundry y luego AzureOpenAI estándar
     errores = []
     try:
         client_v1 = OpenAI(base_url=V1_URL, api_key=API_KEY)
