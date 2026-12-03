@@ -27,6 +27,7 @@ SYS_PROMPT = (
     "(horas de estudio o entrenamiento, simulacros, física, organización o métricas/modelos del dataset), "
     "responde de forma clara, directa y estructurada, usando puntos numerados (1., 2., 3., 4.) "
     "con recomendaciones prácticas y concretas para mejorar su rendimiento. "
+    "NO uses asteriscos (**) ni formato Markdown en tus respuestas; escribe siempre en texto plano limpio. "
     "REGLA ESTRICTA: Si el usuario pide chistes, bromas, recetas, historias o temas totalmente "
     "ajenos a la preparación del postulante y a los datos/modelos de la academia, responde "
     "ÚNICAMENTE: 'Lamento no poder responder a lo preguntado; solo responderé a los datos que tengo en mi IA.'"
@@ -592,7 +593,8 @@ Puedes consultarme sobre preparación académica, entrenamiento físico, simulac
           body: JSON.stringify({ message: text })
         });
         const data = await res.json();
-        document.getElementById(loadingId).querySelector('.msg-bot').textContent = data.reply;
+        const cleanReply = (data.reply || '').replace(/\*\*/g, '');
+        document.getElementById(loadingId).querySelector('.msg-bot').textContent = cleanReply;
       } catch (err) {
         document.getElementById(loadingId).querySelector('.msg-bot').textContent = 'Error de red al conectar con el servidor.';
       }
